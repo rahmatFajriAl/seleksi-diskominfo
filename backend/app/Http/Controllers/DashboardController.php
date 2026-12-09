@@ -12,23 +12,29 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // jumlah per status, otomatis dibatasi sesuai peran lewat scope untuk()
+        // semua angka memakai scope untuk(): operator hanya melihat PD-nya, developer hanya tugasnya
         $perStatus = Permintaan::untuk($user)
-            ->selectRaw('status, count(*) as n')
+            ->selectRaw('status, count(*) as total')
             ->groupBy('status')
-            ->pluck('n', 'status');
+            ->pluck('total', 'status');
 
         $data = [
             'perStatus' => $perStatus,
             'total' => $perStatus->sum(),
+            'terbaru' => Permintaan::untuk($user)->with('perangkatDaerah')
+                ->orderByDesc('updated_at')->orderByDesc('id')->limit(5)->get(),
         ];
 
         if ($user->isAdmin()) {
-            $data['perPd'] = PerangkatDaerah::withCount('permintaan')->orderBy('nama')->get();
-            $data['perPrioritas'] = Permintaan::selectRaw('prioritas, count(*) as n')
+            $data['perPerangkatDaerah'] = PerangkatDaerah::withCount('permintaan')
+                ->orderByDesc('permintaan_count')->orderBy('nama')->get();
+
+            $data['perPrioritas'] = Permintaan::whereNotNull('prioritas')
+                ->selectRaw('prioritas, count(*) as total')
                 ->groupBy('prioritas')
-                ->get()
-                ->mapWithKeys(fn ($r) => [($r->prioritas ?? 'belum') => $r->n]);
+                ->pluck('total', 'prioritas');
+
+            $data['belumPrioritas'] = Permintaan::whereNull('prioritas')->count();
         }
 
         return view('dashboard', $data);

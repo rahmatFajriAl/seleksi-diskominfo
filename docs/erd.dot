@@ -1,0 +1,75 @@
+digraph ERD {
+  graph [rankdir=LR, splines=true, nodesep=0.8, ranksep=1.6, fontname="Helvetica", labelloc=t, fontsize=18,
+         label="ERD - Sistem Pengelolaan Permintaan Pengembangan Aplikasi Perangkat Daerah"];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=crow, arrowtail=tee, dir=both, color="#495057"];
+
+  perangkat_daerah [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#0d6efd"><FONT COLOR="white"><B>perangkat_daerah</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+      <TR><TD ALIGN="LEFT">nama</TD></TR>
+      <TR><TD ALIGN="LEFT">kode (unique)</TD></TR>
+      <TR><TD ALIGN="LEFT">jenis (dinas|badan|kecamatan)</TD></TR>
+    </TABLE>>];
+
+  users [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#198754"><FONT COLOR="white"><B>users</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+      <TR><TD ALIGN="LEFT">nama</TD></TR>
+      <TR><TD ALIGN="LEFT">username (unique)</TD></TR>
+      <TR><TD ALIGN="LEFT">email (unique, nullable)</TD></TR>
+      <TR><TD ALIGN="LEFT">password (bcrypt)</TD></TR>
+      <TR><TD ALIGN="LEFT">peran (admin|developer|operator)</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> perangkat_daerah_id (nullable)</TD></TR>
+    </TABLE>>];
+
+  permintaan [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#fd7e14"><FONT COLOR="white"><B>permintaan</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+      <TR><TD ALIGN="LEFT">nomor (unique)</TD></TR>
+      <TR><TD ALIGN="LEFT">judul</TD></TR>
+      <TR><TD ALIGN="LEFT">jenis</TD></TR>
+      <TR><TD ALIGN="LEFT">deskripsi</TD></TR>
+      <TR><TD ALIGN="LEFT">target_tanggal</TD></TR>
+      <TR><TD ALIGN="LEFT">prioritas (nullable)</TD></TR>
+      <TR><TD ALIGN="LEFT">status</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> perangkat_daerah_id</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> pemohon_id</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> developer_id (nullable)</TD></TR>
+      <TR><TD ALIGN="LEFT">created_at, updated_at</TD></TR>
+    </TABLE>>];
+
+  riwayat_status [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#6f42c1"><FONT COLOR="white"><B>riwayat_status</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> permintaan_id</TD></TR>
+      <TR><TD ALIGN="LEFT">status_dari (nullable)</TD></TR>
+      <TR><TD ALIGN="LEFT">status_ke</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR>
+      <TR><TD ALIGN="LEFT">catatan</TD></TR>
+      <TR><TD ALIGN="LEFT">waktu</TD></TR>
+    </TABLE>>];
+
+  lampiran [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD BGCOLOR="#6c757d"><FONT COLOR="white"><B>lampiran</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> permintaan_id</TD></TR>
+      <TR><TD ALIGN="LEFT">nama_file</TD></TR>
+      <TR><TD ALIGN="LEFT">path</TD></TR>
+      <TR><TD ALIGN="LEFT">ukuran</TD></TR>
+      <TR><TD ALIGN="LEFT">tipe</TD></TR>
+    </TABLE>>];
+
+  perangkat_daerah -> users          [label=" 1 : N "];
+  perangkat_daerah -> permintaan     [label=" 1 : N "];
+  users            -> permintaan     [label=" pemohon_id\n 1 : N "];
+  users            -> permintaan     [label=" developer_id\n 0..1 : N ", style=dashed];
+  permintaan       -> riwayat_status [label=" 1 : N "];
+  users            -> riwayat_status [label=" user_id (pelaku)\n 1 : N "];
+  permintaan       -> lampiran       [label=" 1 : N "];
+}

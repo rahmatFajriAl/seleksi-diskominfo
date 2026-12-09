@@ -1,22 +1,25 @@
 <?php
 
 return [
-    'required' => ':attribute wajib diisi.',
-    'required_without' => ':attribute wajib diisi bila :values tidak diisi.',
-    'string' => ':attribute harus berupa teks.',
-    'integer' => ':attribute harus berupa angka bulat.',
-    'email' => ':attribute harus berupa alamat email yang valid.',
-    'unique' => ':attribute sudah digunakan.',
-    'exists' => ':attribute yang dipilih tidak valid.',
-    'in' => ':attribute yang dipilih tidak valid.',
-    'date' => ':attribute bukan tanggal yang valid.',
-    'after_or_equal' => ':attribute tidak boleh sebelum :date.',
-    'regex' => 'Format :attribute tidak valid.',
+    'accepted' => ':attribute harus diterima.',
     'alpha_dash' => ':attribute hanya boleh berisi huruf, angka, strip, dan garis bawah.',
+    'array' => ':attribute harus berupa array.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => ':attribute harus berupa tanggal yang valid.',
+    'after_or_equal' => ':attribute tidak boleh sebelum :date.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
     'file' => ':attribute harus berupa file.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus berupa angka bulat.',
     'mimes' => ':attribute harus berupa file bertipe: :values.',
-    'uploaded' => ':attribute gagal diunggah.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'required_if' => ':attribute wajib diisi untuk peran :value.',
+    'required_without' => ':attribute wajib diisi bila :values kosong.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah dipakai.',
+
     'max' => [
         'array' => ':attribute maksimal :max item.',
         'file' => ':attribute maksimal :max KB.',
@@ -29,6 +32,9 @@ return [
         'numeric' => ':attribute minimal :min.',
         'string' => ':attribute minimal :min karakter.',
     ],
+
+    'custom' => [],
+
     'attributes' => [
         'nama' => 'Nama',
         'username' => 'Username',
@@ -38,13 +44,9 @@ return [
         'perangkat_daerah_id' => 'Perangkat daerah',
         'kode' => 'Kode',
         'jenis' => 'Jenis',
-        'judul' => 'Judul',
-        'deskripsi' => 'Deskripsi',
-        'target_tanggal' => 'Target tanggal',
-        'lampiran' => 'Lampiran',
         'status' => 'Status',
-        'catatan' => 'Catatan',
         'prioritas' => 'Prioritas',
         'developer_id' => 'Developer',
+        'catatan' => 'Catatan',
     ],
 ];

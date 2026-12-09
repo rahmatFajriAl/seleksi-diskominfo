@@ -1,45 +1,52 @@
 @extends('layouts.app')
-
 @section('judul', 'Perangkat Daerah')
 
-@section('content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h4 mb-0">Data Perangkat Daerah</h1>
-        <a href="{{ route('admin.perangkat-daerah.create') }}" class="btn btn-primary">+ Tambah</a>
-    </div>
+@push('css')
+    <link href="{{ asset('vendor/datatables/dataTables.bootstrap5.min.css') }}" rel="stylesheet">
+@endpush
 
-    <div class="card shadow-sm">
+@section('isi')
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Data Perangkat Daerah</h1>
+    <a href="{{ route('admin.perangkat-daerah.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Perangkat Daerah</a>
+</div>
+
+@if ($errors->has('hapus'))
+    <div class="alert alert-danger">{{ $errors->first('hapus') }}</div>
+@endif
+
+<div class="card shadow-sm">
+    <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table id="tabel-master" class="table table-striped align-middle w-100">
                 <thead>
-                <tr><th>Nama</th><th>Kode</th><th>Jenis</th><th class="text-end">Pengguna</th><th class="text-end">Permintaan</th><th class="text-end">Aksi</th></tr>
+                    <tr><th>Kode</th><th>Nama</th><th>Jenis</th><th class="text-end">Pengguna</th><th class="text-end">Permintaan</th><th class="text-end">Aksi</th></tr>
                 </thead>
                 <tbody>
-                @forelse($data as $pd)
+                @foreach ($daftar as $pd)
                     <tr>
-                        <td>{{ $pd->nama }}</td>
                         <td>{{ $pd->kode }}</td>
-                        <td>{{ ucfirst($pd->jenis) }}</td>
+                        <td>{{ $pd->nama }}</td>
+                        <td>{{ \App\Support\Label::JENIS_PD[$pd->jenis] ?? $pd->jenis }}</td>
                         <td class="text-end">{{ $pd->users_count }}</td>
                         <td class="text-end">{{ $pd->permintaan_count }}</td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('admin.perangkat-daerah.edit', $pd) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                            <a href="{{ route('admin.perangkat-daerah.edit', $pd) }}" class="btn btn-sm btn-outline-primary">Ubah</a>
                             <form method="POST" action="{{ route('admin.perangkat-daerah.destroy', $pd) }}" class="d-inline"
                                   onsubmit="return confirm('Hapus perangkat daerah ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                                @csrf @method('DELETE')
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
                             </form>
                         </td>
                     </tr>
-                @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data.</td></tr>
-                @endforelse
+                @endforeach
                 </tbody>
             </table>
         </div>
-        @if($data->hasPages())
-            <div class="card-footer bg-white">{{ $data->links('pagination::bootstrap-5') }}</div>
-        @endif
     </div>
+</div>
 @endsection
+
+@push('js')
+@include('admin._datatable')
+@endpush

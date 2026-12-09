@@ -1,18 +1,19 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\PerangkatDaerah;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Master data perangkat daerah (khusus admin, dijaga middleware peran:admin di routes). */
+/** Data master perangkat daerah. Rute dibatasi middleware peran:admin di routes/web.php. */
 class PerangkatDaerahController extends Controller
 {
     public function index()
     {
         return view('admin.perangkat-daerah.index', [
-            'data' => PerangkatDaerah::withCount(['users', 'permintaan'])->orderBy('nama')->paginate(10),
+            'daftar' => PerangkatDaerah::withCount(['users', 'permintaan'])->orderBy('nama')->get(),
         ]);
     }
 
@@ -25,8 +26,7 @@ class PerangkatDaerahController extends Controller
     {
         PerangkatDaerah::create($this->validasi($request));
 
-        return redirect()->route('admin.perangkat-daerah.index')
-            ->with('sukses', 'Perangkat daerah berhasil ditambahkan.');
+        return redirect()->route('admin.perangkat-daerah.index')->with('sukses', 'Perangkat daerah berhasil ditambahkan.');
     }
 
     public function edit(PerangkatDaerah $perangkatDaerah)
@@ -38,29 +38,25 @@ class PerangkatDaerahController extends Controller
     {
         $perangkatDaerah->update($this->validasi($request, $perangkatDaerah));
 
-        return redirect()->route('admin.perangkat-daerah.index')
-            ->with('sukses', 'Perangkat daerah berhasil diperbarui.');
+        return redirect()->route('admin.perangkat-daerah.index')->with('sukses', 'Perangkat daerah berhasil diperbarui.');
     }
 
     public function destroy(PerangkatDaerah $perangkatDaerah)
     {
         if ($perangkatDaerah->users()->exists() || $perangkatDaerah->permintaan()->exists()) {
-            return back()->with('galat', 'Perangkat daerah tidak dapat dihapus karena masih dipakai pengguna atau permintaan.');
+            return back()->withErrors(['hapus' => "{$perangkatDaerah->nama} tidak dapat dihapus karena masih dipakai pengguna atau permintaan."]);
         }
 
         $perangkatDaerah->delete();
 
-        return redirect()->route('admin.perangkat-daerah.index')
-            ->with('sukses', 'Perangkat daerah berhasil dihapus.');
+        return redirect()->route('admin.perangkat-daerah.index')->with('sukses', 'Perangkat daerah berhasil dihapus.');
     }
 
     private function validasi(Request $request, ?PerangkatDaerah $pd = null): array
     {
-        $request->merge(['kode' => strtoupper(trim((string) $request->input('kode')))]);
-
         return $request->validate([
             'nama' => ['required', 'string', 'max:150'],
-            'kode' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('perangkat_daerah', 'kode')->ignore($pd?->id)],
+            'kode' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('perangkat_daerah', 'kode')->ignore($pd)],
             'jenis' => ['required', Rule::in(['dinas', 'badan', 'kecamatan'])],
         ]);
     }

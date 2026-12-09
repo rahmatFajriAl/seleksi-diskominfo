@@ -1,12 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\PerangkatDaerahController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LampiranController;
-use App\Http\Controllers\PerangkatDaerahController;
 use App\Http\Controllers\PermintaanController;
 use App\Http\Controllers\StatusPermintaanController;
-use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -19,7 +19,7 @@ Route::middleware('auth')->group(function () {
     Route::redirect('/', '/dashboard');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    // harus sebelum resource agar "data" tidak dianggap {permintaan}
+    // HARUS di atas resource, kalau tidak "data" dianggap {permintaan}
     Route::get('permintaan/data', [PermintaanController::class, 'data'])->name('permintaan.data');
 
     Route::resource('permintaan', PermintaanController::class)
@@ -32,14 +32,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('lampiran/{lampiran}', [LampiranController::class, 'unduh'])->name('lampiran.unduh');
 
-    // Master data: hanya admin (dijaga di backend oleh middleware, bukan sekadar menu yang disembunyikan)
+    // Data master: khusus admin (ditegakkan middleware, bukan sekadar menyembunyikan menu)
     Route::middleware('peran:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('pengguna', PenggunaController::class)
+            ->parameters(['pengguna' => 'user'])->except('show');
         Route::resource('perangkat-daerah', PerangkatDaerahController::class)
-            ->except('show')
-            ->parameters(['perangkat-daerah' => 'perangkatDaerah']);
-
-        Route::resource('pengguna', UserController::class)
-            ->except('show')
-            ->parameters(['pengguna' => 'pengguna']);
+            ->parameters(['perangkat-daerah' => 'perangkatDaerah'])->except('show');
     });
 });
