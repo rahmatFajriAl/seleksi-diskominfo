@@ -1,0 +1,4 @@
+Pustaka pihak ketiga (disimpan lokal agar aplikasi berjalan tanpa internet), semuanya berlisensi MIT:
+- Bootstrap 5.3.3        https://getbootstrap.com
+- jQuery 3.7.1           https://jquery.com
+- DataTables 1.13.11 (+ integrasi Bootstrap 5)   https://datatables.net

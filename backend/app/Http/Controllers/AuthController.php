@@ -31,7 +31,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate(); // cegah session fixation
 
-        return redirect()->intended(route('permintaan.index'));
+        return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request)

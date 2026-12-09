@@ -1,0 +1,13 @@
+body { background: #f5f7fb; }
+.card { border: 0; }
+.dataTables_wrapper .row { margin-left: 0; margin-right: 0; }
+
+/* garis waktu riwayat status */
+.timeline { list-style: none; margin: 0; padding-left: 1.25rem; border-left: 2px solid #dee2e6; }
+.timeline li { position: relative; margin-bottom: 1.1rem; padding-left: .75rem; }
+.timeline li:last-child { margin-bottom: 0; }
+.timeline li::before {
+    content: ''; position: absolute; left: -1.25rem; top: .35rem; transform: translateX(-50%);
+    width: .8rem; height: .8rem; border-radius: 50%; background: #0d6efd;
+    border: 2px solid #fff; box-shadow: 0 0 0 2px #dee2e6;
+}
