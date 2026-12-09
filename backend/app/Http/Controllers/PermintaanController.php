@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PermintaanRequest;
 use App\Models\Permintaan;
+use App\Models\User;
 use App\Services\PermintaanWorkflow;
+use App\Support\Tampilan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class PermintaanController extends Controller
 {
@@ -16,15 +19,48 @@ class PermintaanController extends Controller
     {
         Gate::authorize('viewAny', Permintaan::class);
 
-        $query = Permintaan::with(['perangkatDaerah', 'developer'])->untuk($request->user());
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
+        $status = $request->query('status');
 
         return view('permintaan.index', [
-            'permintaan' => $query->latest('updated_at')->paginate(10)->withQueryString(),
+            'daftarStatus' => PermintaanWorkflow::STATUS,
+            'statusAwal' => in_array($status, PermintaanWorkflow::STATUS, true) ? $status : '',
         ]);
+    }
+
+    /** Sumber data DataTables (AJAX). Selalu dibatasi scope untuk() sesuai peran. */
+    public function data(Request $request)
+    {
+        Gate::authorize('viewAny', Permintaan::class);
+
+        $request->validate(['status' => ['nullable', Rule::in(PermintaanWorkflow::STATUS)]]);
+
+        $baris = Permintaan::with(['perangkatDaerah', 'developer'])
+            ->untuk($request->user())
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->orderByDesc('updated_at')
+            ->limit(1000)
+            ->get()
+            ->map(fn (Permintaan $p) => [
+                'id' => $p->id,
+                'url' => route('permintaan.show', $p),
+                'nomor' => $p->nomor,
+                'judul' => $p->judul,
+                'jenis' => Tampilan::jenis($p->jenis),
+                'perangkat_daerah' => $p->perangkatDaerah->nama,
+                'prioritas' => $p->prioritas,
+                'prioritas_label' => $p->prioritas ? Tampilan::prioritasLabel($p->prioritas) : null,
+                'prioritas_warna' => Tampilan::prioritasWarna($p->prioritas),
+                'status' => $p->status,
+                'status_label' => Tampilan::statusLabel($p->status),
+                'status_warna' => Tampilan::statusWarna($p->status),
+                'developer' => $p->developer?->nama,
+                'target' => $p->target_tanggal->toDateString(),
+                'target_tampil' => $p->target_tanggal->translatedFormat('d M Y'),
+                'diperbarui' => $p->updated_at->toIso8601String(),
+                'diperbarui_tampil' => $p->updated_at->translatedFormat('d M Y H:i'),
+            ]);
+
+        return response()->json(['data' => $baris]);
     }
 
     public function create()
@@ -54,12 +90,16 @@ class PermintaanController extends Controller
 
         $permintaan->load(['perangkatDaerah', 'pemohon', 'developer', 'lampiran', 'riwayat.user']);
 
-        return view('permintaan.show', compact('permintaan'));
+        $developers = User::where('peran', 'developer')->orderBy('nama')->get(['id', 'nama']);
+
+        return view('permintaan.show', compact('permintaan', 'developers'));
     }
 
     public function edit(Permintaan $permintaan)
     {
         Gate::authorize('update', $permintaan);
+
+        $permintaan->load('lampiran');
 
         return view('permintaan.form', compact('permintaan'));
     }
