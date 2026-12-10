@@ -84,14 +84,14 @@ export default function ListScreen({ navigation }: Props) {
   useEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-          <Pressable onPress={() => navigation.navigate('Pengaturan')} accessibilityLabel="Pengaturan">
-            <Text style={{ fontSize: 20 }}>⚙️</Text>
-          </Pressable>
-          <Pressable onPress={konfirmasiKeluar} accessibilityLabel="Keluar">
-            <Text style={{ fontSize: 20 }}>🚪</Text>
-          </Pressable>
-        </View>
+      <View style={{ flexDirection: 'row', gap: 18 }}>
+        <Pressable onPress={() => navigation.navigate('Pengaturan')}>
+          <Text style={{ color: '#fff', fontWeight: '600' }}>Server</Text>
+        </Pressable>
+        <Pressable onPress={konfirmasiKeluar}>
+          <Text style={{ color: '#fff', fontWeight: '600' }}>Keluar</Text>
+        </Pressable>
+      </View>
       ),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
