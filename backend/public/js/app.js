@@ -1,10 +1,31 @@
-// JavaScript bersama: validasi client-side (Bootstrap), cek file unggahan, dan kirim form via Fetch API.
+// JavaScript bersama:
+//  1. mode terang/gelap
+//  2. validasi client-side (Bootstrap) dan cek file unggahan
+//  3. kirim form via Fetch API (class "form-ajax")
+//  4. animasi halus: hitung naik angka, muncul saat digulir, bayangan navbar
 (function () {
     'use strict';
 
     const BATAS_BYTE = 2 * 1024 * 1024; // 2 MB, sama dengan aturan server
+    const kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Cek file saat dipilih: tipe PDF/JPG/PNG dan ukuran <= 2 MB
+    // ---------- 1. Mode terang / gelap ----------
+    // Tema awal dipasang oleh skrip kecil di <head> (agar tidak berkedip).
+    document.addEventListener('click', function (e) {
+        const tombol = e.target.closest('[data-theme-toggle]');
+        if (!tombol) {
+            return;
+        }
+        const sekarang = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-bs-theme', sekarang);
+        try {
+            localStorage.setItem('tema', sekarang);
+        } catch (err) {
+            // penyimpanan diblokir: tema tetap berubah untuk sesi ini
+        }
+    });
+
+    // ---------- 2. Cek file saat dipilih ----------
     document.addEventListener('change', function (e) {
         const el = e.target;
         if (el.type !== 'file' || !el.files.length) {
@@ -16,6 +37,7 @@
         el.classList.toggle('is-invalid', !sah);
     });
 
+    // ---------- 3. Fetch API untuk form ber-class form-ajax ----------
     function tampilkanGalat(pesan) {
         const kotak = document.getElementById('pesan-ajax');
         if (!kotak) {
@@ -41,7 +63,7 @@
                 body: new FormData(form), // sudah memuat _token CSRF
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             });
-            const data = await res.json().catch(() => ({}));
+            const data = await res.json().catch(function () { return {}; });
 
             if (res.ok) {
                 sessionStorage.setItem('flash', data.message || 'Berhasil disimpan.');
@@ -81,8 +103,59 @@
         }
     });
 
-    // pesan sukses dari aksi AJAX sebelum halaman dimuat ulang
+    // ---------- 4. Animasi halus ----------
+    function hitungNaik() {
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+            const target = parseInt(el.getAttribute('data-count'), 10) || 0;
+            if (kurangiGerak || target === 0) {
+                el.textContent = target;
+                return;
+            }
+            const durasi = 900;
+            const mulai = performance.now();
+            function langkah(t) {
+                const p = Math.min(1, (t - mulai) / durasi);
+                el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) {
+                    requestAnimationFrame(langkah);
+                }
+            }
+            requestAnimationFrame(langkah);
+        });
+    }
+
+    function munculSaatDigulir() {
+        const daftar = document.querySelectorAll('.reveal');
+        if (!daftar.length) {
+            return;
+        }
+        if (!('IntersectionObserver' in window) || kurangiGerak) {
+            daftar.forEach(function (el) { el.classList.add('show'); });
+            return;
+        }
+        const pengamat = new IntersectionObserver(function (entri) {
+            entri.forEach(function (en) {
+                if (en.isIntersecting) {
+                    en.target.classList.add('show');
+                    pengamat.unobserve(en.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        daftar.forEach(function (el) { pengamat.observe(el); });
+    }
+
+    function bayanganNavbar() {
+        const nav = document.querySelector('.app-nav');
+        if (!nav) {
+            return;
+        }
+        const atur = function () { nav.classList.toggle('scrolled', window.scrollY > 6); };
+        window.addEventListener('scroll', atur, { passive: true });
+        atur();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        // pesan sukses dari aksi AJAX sebelum halaman dimuat ulang
         const pesan = sessionStorage.getItem('flash');
         const main = document.querySelector('main');
         if (pesan && main) {
@@ -92,5 +165,9 @@
             div.textContent = pesan;
             main.prepend(div);
         }
+
+        hitungNaik();
+        munculSaatDigulir();
+        bayanganNavbar();
     });
 })();

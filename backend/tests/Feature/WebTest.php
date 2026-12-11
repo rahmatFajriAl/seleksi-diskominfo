@@ -25,6 +25,17 @@ class WebTest extends TestCase
         return User::where('username', $username)->firstOrFail();
     }
 
+    public function test_halaman_selamat_datang_terbuka_untuk_umum(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Selamat Datang')->assertSee('Masuk ke Sistem');
+    }
+
+    public function test_halaman_selamat_datang_untuk_pengguna_login_menawarkan_dashboard(): void
+    {
+        $this->actingAs($this->user('admin'))->get('/')
+            ->assertOk()->assertSee('Buka Dashboard');
+    }
+
     public function test_halaman_login_tampil_dan_dashboard_butuh_login(): void
     {
         $this->get('/login')->assertOk()->assertSee('Masuk');

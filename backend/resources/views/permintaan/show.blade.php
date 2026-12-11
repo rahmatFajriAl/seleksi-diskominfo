@@ -39,7 +39,7 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card shadow-sm mb-3">
-            <div class="card-header bg-white fw-semibold">Data permintaan</div>
+            <div class="card-header fw-semibold">Data permintaan</div>
             <div class="card-body">
                 <dl class="row mb-0">
                     <dt class="col-sm-4">Jenis</dt><dd class="col-sm-8">{{ \App\Support\Label::jenis($permintaan->jenis) }}</dd>
@@ -53,7 +53,7 @@
         </div>
 
         <div class="card shadow-sm">
-            <div class="card-header bg-white fw-semibold">Lampiran</div>
+            <div class="card-header fw-semibold">Lampiran</div>
             <ul class="list-group list-group-flush">
                 @forelse ($permintaan->lampiran as $l)
                     <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -71,7 +71,7 @@
         {{-- Panel aksi: hanya tampilan. Penegakan aturan tetap di server (PermintaanWorkflow). --}}
         @if ($u->isAdmin() && $permintaan->status === 'diajukan')
             <div class="card shadow-sm mb-3">
-                <div class="card-header bg-white fw-semibold">Verifikasi permintaan</div>
+                <div class="card-header fw-semibold">Verifikasi permintaan</div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('permintaan.status', $permintaan) }}" class="form-ajax">
                         @csrf @method('PATCH')
@@ -91,7 +91,7 @@
             </div>
         @elseif ($u->isAdmin() && $permintaan->status === 'diverifikasi')
             <div class="card shadow-sm mb-3">
-                <div class="card-header bg-white fw-semibold">Tetapkan prioritas dan developer</div>
+                <div class="card-header fw-semibold">Tetapkan prioritas dan developer</div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('permintaan.status', $permintaan) }}" class="form-ajax needs-validation" novalidate>
                         @csrf @method('PATCH')
@@ -122,7 +122,7 @@
             </div>
         @elseif ($milikDeveloper && $permintaan->status === 'disetujui')
             <div class="card shadow-sm mb-3">
-                <div class="card-header bg-white fw-semibold">Mulai pengerjaan</div>
+                <div class="card-header fw-semibold">Mulai pengerjaan</div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('permintaan.status', $permintaan) }}" class="form-ajax">
                         @csrf @method('PATCH')
@@ -133,7 +133,7 @@
             </div>
         @elseif ($milikDeveloper && $permintaan->status === 'dikerjakan')
             <div class="card shadow-sm mb-3">
-                <div class="card-header bg-white fw-semibold">Catatan progres</div>
+                <div class="card-header fw-semibold">Catatan progres</div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('permintaan.catatan', $permintaan) }}" class="form-ajax needs-validation" novalidate>
                         @csrf
@@ -144,7 +144,7 @@
                 </div>
             </div>
             <div class="card shadow-sm mb-3">
-                <div class="card-header bg-white fw-semibold">Selesaikan pekerjaan</div>
+                <div class="card-header fw-semibold">Selesaikan pekerjaan</div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('permintaan.status', $permintaan) }}" class="form-ajax needs-validation" novalidate>
                         @csrf @method('PATCH')
@@ -159,14 +159,14 @@
         @endif
 
         <div class="card shadow-sm">
-            <div class="card-header bg-white fw-semibold">Riwayat status</div>
+            <div class="card-header fw-semibold">Riwayat status</div>
             <div class="card-body">
                 <ul class="timeline list-unstyled mb-0">
                     @foreach ($permintaan->riwayat as $r)
                         <li>
                             <div class="d-flex flex-wrap gap-1 align-items-center">
                                 @if ($r->status_dari === $r->status_ke)
-                                    <span class="badge bg-light text-dark border">Catatan progres</span>
+                                    <span class="badge bg-body-secondary text-body border">Catatan progres</span>
                                 @else
                                     @if ($r->status_dari) <x-status-badge :status="$r->status_dari" /> <i class="bi bi-arrow-right small"></i> @endif
                                     <x-status-badge :status="$r->status_ke" />

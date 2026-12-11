@@ -9,6 +9,9 @@ use App\Http\Controllers\PermintaanController;
 use App\Http\Controllers\StatusPermintaanController;
 use Illuminate\Support\Facades\Route;
 
+// Halaman utama (selamat datang) terbuka untuk umum
+Route::view('/', 'welcome')->name('home');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -16,7 +19,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::redirect('/', '/dashboard');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // HARUS di atas resource, kalau tidak "data" dianggap {permintaan}
