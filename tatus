@@ -1,0 +1,12 @@
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+ README.md                                         | 266 [32m++++++++++[m[31m----[m
+ backend/public/css/app.css                        | 283 [32m++++++++++++++[m[31m-[m
+ backend/public/js/app.js                          |  85 [32m++++[m[31m-[m
+ backend/resources/views/auth/login.blade.php      | 106 [32m++++[m[31m--[m
+ backend/resources/views/dashboard.blade.php       |  55 [32m+[m[31m--[m
+ backend/resources/views/layouts/app.blade.php     |  65 [32m++[m[31m--[m
+ backend/resources/views/permintaan/show.blade.php |  18 [32m+[m[31m-[m
+ backend/resources/views/welcome.blade.php         | 411 [32m+++++++++++[m[31m-----------[m
+ backend/routes/web.php                            |   4 [32m+[m[31m-[m
+ backend/tests/Feature/WebTest.php                 |  11 [32m+[m
+ 10 files changed, 918 insertions(+), 386 deletions(-)
