@@ -1,5 +1,5 @@
 # Sistem Pengelolaan Permintaan Pengembangan Aplikasi Perangkat Daerah
-
+![Views](https://hits.sh/github.com/rahmatFajriAI/seleksi-diskominfo.svg?label=Views&color=blue)
 Prototipe tugas seleksi Tenaga Ahli Full Stack Developer (Web & Mobile Application), Dinas Komunikasi dan Informatika Kabupaten Lampung Utara 2026.
 
 Perangkat daerah mengajukan permintaan pembuatan atau perbaikan aplikasi. Admin Diskominfo memverifikasi, memberi prioritas, dan menugaskan developer. Developer mengerjakan sampai selesai. Setiap perubahan status tercatat di riwayat, dan pemohon bisa memantaunya dari web maupun aplikasi Android.
